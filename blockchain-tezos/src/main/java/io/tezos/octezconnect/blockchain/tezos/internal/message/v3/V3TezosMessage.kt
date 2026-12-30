@@ -31,6 +31,7 @@ import io.tezos.octezconnect.core.internal.utils.getString
 import io.tezos.octezconnect.core.message.BeaconMessage
 import io.tezos.octezconnect.core.scope.BeaconScope
 import io.tezos.octezconnect.core.storage.findAppMetadata
+import kotlinx.serialization.EncodeDefault
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Required
 import kotlinx.serialization.SerialName
@@ -298,6 +299,7 @@ internal data class BroadcastV3TezosRequest(
     }
 }
 
+@OptIn(ExperimentalSerializationApi::class)
 @Serializable
 internal data class PermissionV3TezosResponse(
     val accountId: String,
@@ -305,9 +307,9 @@ internal data class PermissionV3TezosResponse(
     val address: String,
     val network: TezosNetwork,
     val scopes: List<TezosPermission.Scope>,
-    val appMetadata: V3TezosAppMetadata?,
-    val threshold: TezosThreshold?,
-    val notification: TezosNotification?
+    @EncodeDefault val appMetadata: V3TezosAppMetadata? = null,
+    @EncodeDefault val threshold: TezosThreshold? = null,
+    @EncodeDefault val notification: TezosNotification? = null,
 ) : PermissionV3BeaconResponseContent.BlockchainData() {
 
     companion object {

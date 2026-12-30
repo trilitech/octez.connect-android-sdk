@@ -159,6 +159,33 @@ internal class P2pMatrixTest {
     }
 
     @Test
+    fun `starts Matrix client when collecting pairing responses`() {
+        val relayServer = "relayServer"
+
+        coEvery { matrixClient.isLoggedIn() } returns false andThen true
+        coEvery { matrixClient.start(any(), any(), any(), any()) } answers {
+            testDeferred.complete(Unit)
+            Result.success()
+        }
+        every { matrixClient.events } returns flow { testDeferred.await() }
+
+        coEvery { p2pMatrixStore.state() } answers {
+            Result.success(
+                P2pMatrixStoreState(
+                    relayServer = relayServer,
+                    availableNodes = 1,
+                )
+            )
+        }
+
+        runBlocking {
+            withTimeoutOrNull(1000) { p2pMatrix.pairingResponses.collect() }
+
+            coVerify(exactly = 1) { matrixClient.start(relayServer, userId, password, deviceId) }
+        }
+    }
+
+    @Test
     fun `tries to star Matrix client and resets state on every failure`() {
         val peer = p2pPeers(1).first()
         val relayServer = "relayServer"

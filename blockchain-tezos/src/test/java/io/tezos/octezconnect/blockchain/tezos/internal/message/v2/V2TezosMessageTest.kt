@@ -40,6 +40,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import mockDependencyRegistry
 import org.junit.Before
@@ -119,6 +120,29 @@ internal class V2TezosMessageTest {
             .forEach {
                 assertEquals(it.second, it.first)
             }
+    }
+
+    @Test
+    fun `decodes permission response without optional fields and still encodes them as null`() {
+        val network: TezosNetwork = TezosNetwork.Custom()
+        val jsonString = """
+            {
+                "type": "permission_response",
+                "version": "2",
+                "id": "id",
+                "senderId": "senderId",
+                "publicKey": "publicKey",
+                "network": ${json.encodeToString(network)},
+                "scopes": []
+            }
+        """.trimIndent()
+        val expected = PermissionV2TezosResponse("2", "id", "senderId", "publicKey", network, emptyList(), null, null, null)
+
+        val decoded = json.decodeFromString<V2TezosMessage>(jsonString)
+        val encoded = json.decodeFromString(JsonObject.serializer(), json.encodeToString<V2TezosMessage>(expected))
+
+        assertEquals(expected, decoded)
+        listOf("appMetadata", "threshold", "notification").forEach { assertEquals(JsonNull, encoded[it]) }
     }
 
     @Test
