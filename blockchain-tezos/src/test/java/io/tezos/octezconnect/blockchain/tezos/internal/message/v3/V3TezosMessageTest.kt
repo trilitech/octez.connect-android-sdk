@@ -40,6 +40,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import mockDependencyRegistry
 import org.junit.Before
@@ -105,6 +106,45 @@ internal class V3TezosMessageTest {
             .forEach {
                 assertEquals(it.second, it.first)
             }
+    }
+
+    @Test
+    fun `decodes permission response without optional fields and still encodes them as null`() {
+        val network: TezosNetwork = TezosNetwork.Custom()
+        val jsonString = """
+            {
+                "id": "id",
+                "version": "3",
+                "senderId": "senderId",
+                "message": {
+                    "blockchainIdentifier": "${Tezos.IDENTIFIER}",
+                    "type": "permission_response",
+                    "blockchainData": {
+                        "accountId": "accountId",
+                        "publicKey": "publicKey",
+                        "address": "address",
+                        "network": ${json.encodeToString(network)},
+                        "scopes": []
+                    }
+                }
+            }
+        """.trimIndent()
+        val expected = V3BeaconMessage(
+            "id",
+            "3",
+            "senderId",
+            PermissionV3BeaconResponseContent(
+                Tezos.IDENTIFIER,
+                PermissionV3TezosResponse("accountId", "publicKey", "address", network, emptyList(), null, null, null),
+            ),
+        )
+
+        val decoded = json.decodeFromString<V3BeaconMessage>(jsonString)
+        val encoded = json.decodeFromString(JsonObject.serializer(), json.encodeToString(expected))
+        val blockchainData = (encoded["message"] as JsonObject)["blockchainData"] as JsonObject
+
+        assertEquals(expected, decoded)
+        listOf("appMetadata", "threshold", "notification").forEach { assertEquals(JsonNull, blockchainData[it]) }
     }
 
     @Test
