@@ -37,15 +37,15 @@ dependencies {
     def octezConnectVersion = "x.y.z"
     
     // REQUIRED, core
-    implementation "com.github.trilitech.octez.connect-android-sdk:core:$octezConnectVersion"
+    implementation "com.github.trilitech.octez~connect-android-sdk:core:$octezConnectVersion"
     
     // Optional modules
-    implementation "com.github.trilitech.octez.connect-android-sdk:client-dapp:$octezConnectVersion"
-    implementation "com.github.trilitech.octez.connect-android-sdk:client-wallet:$octezConnectVersion"
-    implementation "com.github.trilitech.octez.connect-android-sdk:client-wallet-compat:$octezConnectVersion"
-    implementation "com.github.trilitech.octez.connect-android-sdk:blockchain-tezos:$octezConnectVersion"
-    implementation "com.github.trilitech.octez.connect-android-sdk:blockchain-substrate:$octezConnectVersion"
-    implementation "com.github.trilitech.octez.connect-android-sdk:transport-p2p-matrix:$octezConnectVersion"
+    implementation "com.github.trilitech.octez~connect-android-sdk:client-dapp:$octezConnectVersion"
+    implementation "com.github.trilitech.octez~connect-android-sdk:client-wallet:$octezConnectVersion"
+    implementation "com.github.trilitech.octez~connect-android-sdk:client-wallet-compat:$octezConnectVersion"
+    implementation "com.github.trilitech.octez~connect-android-sdk:blockchain-tezos:$octezConnectVersion"
+    implementation "com.github.trilitech.octez~connect-android-sdk:blockchain-substrate:$octezConnectVersion"
+    implementation "com.github.trilitech.octez~connect-android-sdk:transport-p2p-matrix:$octezConnectVersion"
 }
 ```
 
